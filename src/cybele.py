@@ -28,7 +28,7 @@ version = '1.1.5'
 _title_ = 'Cybele'
 _spchar_ = '⚝〉“”—❛❜⧗✔🦖🔗𝒊️💡😊🏆🐧🎯🐚❝❞💬💾🌐🌡️🪐🌊🧬🖳'
 _active_ = '01.08.2024'
-_revise_ = '01.11.2026'
+_revise_ = '08.12.2026'
 _author_ = 'Adelino Saldanha'
 _gmodel_ = 'gemini-3.5-flash-lite'
 _apikey_ = ''
@@ -1313,7 +1313,7 @@ def check_tables(tables_names):
 		if missing_tables:
 			print_statusline(f"")
 			modname = f"The database file dont satisfy all my requirements, {len(missing_tables)} missing!\n   Please update from github via addr {website['github']}{_title_.lower()}\n   I cannot execute properly. Exiting.\n"
-			print("kolor['BOLD_RED'] " + _spchar_[1:2] + _title_ + "kolor['OFF']" + ": " + modname)
+			print(kolor['BOLD_RED'] + _spchar_[1:2] + _title_ + kolor['OFF'] + ": " + modname)
 			return False
 		else:
 			return True
@@ -1612,7 +1612,7 @@ def make_intextdb():
 		}
 
 		as_quotes = list(fetch_fromdbfile("cybele.db", "as_quotes", "quote"))
-		amoclen = len(fetch_fromdbfile("cybele.db", "amoc_data", "doy"))
+		#amoclen = len(fetch_fromdbfile("cybele.db", "amoc_data", "doy"))
 
 		containers_to_count = [
 			stars_dict, constellations_dict, constellations_abbr,
@@ -2495,10 +2495,14 @@ class aetherNeural:
 		profile = self.zones.get(code, self.zones["DEFAULT"])
 		sensitivity = self.amoc_sensitivity.get(code, 0.1)
 		monthly_avgs, swing, humidity, gw_rate = profile
+		valid_doys = "0"
 
 		now = datetime.now()
 		doy_atual = now.timetuple().tm_yday
 		day_progress = (now.day - 1) / 30.0
+
+		if valid_doys != "0":
+			valid_doys = valid_doys
 
 		# Temperatura base sazonal + Aquecimento Global
 		base_temp = monthly_avgs[now.month-1] + (monthly_avgs[now.month%12] - monthly_avgs[now.month-1]) * day_progress
@@ -5880,11 +5884,13 @@ def mostrar_valores_amoc(data_input=None, data_fim_input=None):
 	if online:
 		where_amoc = "[baserow.io] online"
 	else:
-		if os.path.isfile(db_filename):
-			where_amoc = "[dbfile] offline"
-		else:
-			print(f"❌ {random.choice(messages['trouble_short'])} No internet and local file {db_filename} not found.\n")
-			return
+		# Just uncomment "#" to use the Code for reading values from cybele.db amoc table
+		#--------------------------------------------------------------------------------
+		#if os.path.isfile(db_filename):
+		#	where_amoc = "[dbfile] offline"
+		#else:
+		print(f"❌ {random.choice(messages['trouble_short'])} I cant find your internet connection to connect with [baserow.io amoc] database.\n")
+		return
 
 	dt_ini = validar_e_converter_data(data_input)
 	if dt_ini is None:
@@ -7661,6 +7667,10 @@ def main():
 				print(f"Usage for {datetime.now().year}: doy 124 (number to date) OR doy 04.05 (date to number)\n")
 
 		elif question.startswith('amoc audit'):
+			if internet_onoff == True:
+				print(f"{kolor['BOLD_RED']}❓ Invalid format! Use <help amoc audit>{kolor['OFF']}")
+				return True
+
 			partes = question.split()
 			if len(partes) == 2:
 				mostrar_valores_amoc()
